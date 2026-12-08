@@ -246,14 +246,14 @@
     const success = document.getElementById('pay-success');
 
     if (bug()) {
-      // Номер карты принимает только буквы
+      // ИСПРАВЛЕНО: теперь поле карты принимает только цифры
       card.addEventListener('input', () => {
-        card.value = card.value.replace(/[0-9]/g, '');
+        card.value = card.value.replace(/[^0-9]/g, '');
       });
-      card.placeholder = 'Введите буквы вашей карты';
-      exp.placeholder = '13.2099';
-      cvv.placeholder = '1';
-      name.placeholder = 'ИВАН2';
+      card.placeholder = 'Введите 16 цифр карты';
+      exp.placeholder = 'ММ/ГГ';
+      cvv.placeholder = '123';
+      name.placeholder = 'IVAN IVANOV';
     }
 
     form.addEventListener('submit', (e) => {
@@ -266,20 +266,21 @@
       let ok = true;
 
       if (bug()) {
-        if (!/[a-zA-Zа-яА-Я]/.test(card.value)) {
-          cardErr.textContent = 'Введите буквы. Цифры мы не принимаем';
+        // ИСПРАВЛЕНО: проверяем, что введены 16 цифр
+        if (!/^\d{16}$/.test(card.value.replace(/\s/g, ''))) {
+          cardErr.textContent = 'Введите 16 цифр номера карты';
           ok = false;
         }
-        if (!/^\d{2}\.\d{4}$/.test(exp.value)) {
-          expErr.textContent = 'Срок в формате ГГ.ММММ, например 13.2099';
+        if (!/^\d{2}\/\d{2}$/.test(exp.value)) {
+          expErr.textContent = 'Формат ММ/ГГ';
           ok = false;
         }
-        if (!/^\d$/.test(cvv.value)) {
-          cvvErr.textContent = 'CVV должен быть из одной цифры. Как наша безопасность';
+        if (!/^\d{3}$/.test(cvv.value)) {
+          cvvErr.textContent = 'CVV — 3 цифры';
           ok = false;
         }
-        if (!/\d/.test(name.value)) {
-          nameErr.textContent = 'Имя должно содержать цифру. Например: ИВАН2';
+        if (name.value.trim().length < 3) {
+          nameErr.textContent = 'Введите имя на карте';
           ok = false;
         }
       } else {
